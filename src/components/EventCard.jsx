@@ -5,14 +5,12 @@ const EventCard = ({ event }) => {
 
       <div className="event-info">
         <h3>{event.title}</h3>
-        <p className="event-meta">
-          📅 {event.date} &nbsp; ⏰ {event.time}
-        </p>
-        <p className="event-meta">📍 {event.venue}</p>
+        <p>📅 {event.date} ⏰ {event.time}</p>
+        <p>📍 {event.venue}</p>
 
         <div className="event-actions">
-          <button className="btn primary">Book Now</button>
-          <button className="btn secondary">View More</button>
+          <button className="btn primary">View</button>
+          <button className="btn secondary">Book</button>
         </div>
       </div>
     </div>

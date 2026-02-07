@@ -1,5 +1,5 @@
 const Sidebar = ({
-  events,
+  events = [],
   selectedDate,
   setSelectedDate,
   month,
@@ -7,17 +7,37 @@ const Sidebar = ({
   setMonth,
   setYear,
 }) => {
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const firstDayIndex = new Date(year, month, 1).getDay(); // Sun = 0
+  const safeMonth =
+    typeof month === "number" && month >= 0 && month <= 11
+      ? month
+      : new Date().getMonth();
+
+  const safeYear =
+    typeof year === "number" ? year : new Date().getFullYear();
+
+  const daysInMonth = new Date(safeYear, safeMonth + 1, 0).getDate();
+  const firstDayIndex = new Date(safeYear, safeMonth, 1).getDay();
 
   const hasEvent = (date) =>
     events.some((e) => e.date === date);
 
   const changeMonth = (dir) => {
+    setSelectedDate(null); // 🔥 reset date on month change
+
     if (dir === "prev") {
-      month === 0 ? (setMonth(11), setYear(year - 1)) : setMonth(month - 1);
+      if (safeMonth === 0) {
+        setMonth(11);
+        setYear(safeYear - 1);
+      } else {
+        setMonth(safeMonth - 1);
+      }
     } else {
-      month === 11 ? (setMonth(0), setYear(year + 1)) : setMonth(month + 1);
+      if (safeMonth === 11) {
+        setMonth(0);
+        setYear(safeYear + 1);
+      } else {
+        setMonth(safeMonth + 1);
+      }
     }
   };
 
@@ -26,38 +46,38 @@ const Sidebar = ({
       <h3>Schedule</h3>
 
       <div className="calendar">
+        {/* HEADER */}
         <div className="calendar-header">
           <button onClick={() => changeMonth("prev")}>◀</button>
+
           <span className="calendar-title">
-            {new Date(year, month).toLocaleString("default", {
+            {new Date(safeYear, safeMonth).toLocaleString("default", {
               month: "long",
-            })}{" "}
-            {year}
+              year: "numeric",
+            })}
           </span>
+
           <button onClick={() => changeMonth("next")}>▶</button>
         </div>
 
-        {/* Weekdays */}
+        {/* WEEKDAYS */}
         <div className="calendar-weekdays">
           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
             <div key={d}>{d}</div>
           ))}
         </div>
 
-        {/* Calendar grid */}
+        {/* GRID */}
         <div className="calendar-grid">
-          {/* Empty slots */}
           {Array.from({ length: firstDayIndex }).map((_, i) => (
-            <div key={`empty-${i}`} className="empty-cell" />
+            <div key={i} className="empty-cell" />
           ))}
 
-          {/* Dates */}
           {Array.from({ length: daysInMonth }, (_, i) => {
             const day = i + 1;
-            const dateValue = `${year}-${String(month + 1).padStart(
-              2,
-              "0"
-            )}-${String(day).padStart(2, "0")}`;
+            const dateValue = `${safeYear}-${String(
+              safeMonth + 1
+            ).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 
             return (
               <div
